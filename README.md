@@ -86,13 +86,21 @@ module "castai_oci_edge_location" {
 }
 ```
 
+## NATIVE mode
+
+`control_plane_mode` accepts `SHARED` (the default), `DEDICATED`, or `NATIVE`. Use `NATIVE` only on a cluster where `omni-connect`, rather than `omni-agent`, is installed and the cluster is registered as NATIVE.
+
+With NATIVE, omni-connect handles joining external machines through `OmninetJoinRequests`. The `control_plane`, `networking`, `liqo`, and `addons` settings are not used for an EdgeCluster: omit them instead of configuring k0s or Liqo for this mode. The existing OCI tenancy, compartment, `oci`/`oci.home` providers, API credentials, and NSG networking remain provider-specific inputs.
+
+See [`examples/native`](./examples/native) for a minimal configuration that preserves both required OCI provider aliases. The mode requires CAST AI provider `>= 9.24.0`. These examples validate configuration; they do not provision a VM by themselves.
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.9.0 |
-| <a name="requirement_castai"></a> [castai](#requirement\_castai) | >= 9.23.0 |
+| <a name="requirement_castai"></a> [castai](#requirement\_castai) | >= 9.24.0 |
 | <a name="requirement_null"></a> [null](#requirement\_null) | >= 3.0 |
 | <a name="requirement_oci"></a> [oci](#requirement\_oci) | >= 4.0 |
 | <a name="requirement_random"></a> [random](#requirement\_random) | >= 3.0 |
@@ -134,6 +142,7 @@ No modules.
 | <a name="input_cluster_id"></a> [cluster\_id](#input\_cluster\_id) | CAST AI cluster ID | `string` | n/a | yes |
 | <a name="input_compartment_id"></a> [compartment\_id](#input\_compartment\_id) | OCI compartment OCID where resources will be created. If not provided, uses tenancy root compartment | `string` | `null` | no |
 | <a name="input_control_plane"></a> [control\_plane](#input\_control\_plane) | Edge location control plane configuration.<br/>- ha (bool): enable high availability mode for the Edge location control plane (default: true)<br/>- external\_address (string, optional): the IP address or hostname used to reach the API server from outside the cluster, if in-cluster LoadBalancer services are not reachable (e.g. cluster is hidden behind an external LoadBalancer).<br/>- api\_server\_port (number, optional): the port used for the API server. Defaults to the system value when unset.<br/>- konnectivity\_port (number, optional): the port used for the konnectivity server. Defaults to the system value when unset.<br/>- service\_annotations (map(string), optional): custom annotations to apply to the control plane service. | <pre>object({<br/>    ha                  = optional(bool, true)<br/>    external_address    = optional(string)<br/>    api_server_port     = optional(number)<br/>    konnectivity_port   = optional(number)<br/>    service_annotations = optional(map(string))<br/>  })</pre> | `{}` | no |
+| <a name="input_control_plane_mode"></a> [control\_plane\_mode](#input\_control\_plane\_mode) | Control plane mode for the edge location: SHARED, DEDICATED, or NATIVE. NATIVE uses omni-connect installed on an existing cluster instead of EdgeCluster/k0s/Liqo. | `string` | `"SHARED"` | no |
 | <a name="input_default_edge_configuration_name"></a> [default\_edge\_configuration\_name](#input\_default\_edge\_configuration\_name) | Name of the default edge configuration | `string` | `""` | no |
 | <a name="input_description"></a> [description](#input\_description) | Description of the edge location | `string` | `null` | no |
 | <a name="input_edge_configurations"></a> [edge\_configurations](#input\_edge\_configurations) | Map of OCI edge configurations to create for this edge location.<br/><br/>Each configuration supports the following attributes:<br/>- name (string, required): Name of the edge configuration.<br/>- image\_id (string, optional): OCI image OCID or display name for edge instances (e.g., "Oracle-Linux-9" or "ocid1.image.oc1..xxxxxxxxx").<br/>- boot\_disk\_size\_gib (number, optional): Boot disk size in GiB.<br/>- user\_data\_base64 (string, optional): Base64 encoded user data to run on the edge as part of bootstrap. The payload must start with either `#cloud-config` (cloud-init YAML) or `#!` (shell script with a shebang).<br/>- tags (map(string), optional): Tags to apply to edge instances created with this configuration.<br/>- cri (map(string), optional): Container runtime interface configuration. Defaults to `{}`.<br/><br/>Example:<br/>edge\_configurations = {<br/>  "default" = {<br/>    image\_id = "Oracle-Linux-9"<br/>    tags = {<br/>      environment = "production"<br/>    }<br/>  }<br/>  "gpu" = {<br/>    image\_id           = "ocid1.image.oc1.iad.example"<br/>    boot\_disk\_size\_gib = 200<br/>    tags = {<br/>      workload = "gpu"<br/>    }<br/>  }<br/>} | <pre>map(object({<br/>    name               = string<br/>    image_id           = optional(string)<br/>    boot_disk_size_gib = optional(number)<br/>    user_data_base64   = optional(string)<br/>    cri                = optional(map(string), {})<br/>    tags               = optional(map(string), {})<br/>  }))</pre> | `{}` | no |
