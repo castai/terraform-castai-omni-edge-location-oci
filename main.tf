@@ -229,7 +229,7 @@ resource "castai_edge_location" "this" {
   organization_id = var.organization_id
   description     = var.description != null ? var.description : "OCI edge location onboarded by Terraform"
   addons          = var.addons
-  zones = [
+  zones = var.control_plane_mode == "NATIVE" ? null : [
     for ad in data.oci_identity_availability_domains.ads.availability_domains : {
       id   = regex("-(\\d+)$", ad.name)[0]
       name = ad.name

@@ -90,7 +90,7 @@ module "castai_oci_edge_location" {
 
 `control_plane_mode` accepts `SHARED` (the default), `DEDICATED`, or `NATIVE`. Use `NATIVE` only on a cluster where `omni-connect`, rather than `omni-agent`, is installed and the cluster is registered as NATIVE.
 
-With NATIVE, omni-connect handles joining external machines through `OmninetJoinRequests`. The `control_plane`, `networking`, `liqo`, and `addons` settings are not used for an EdgeCluster: omit them instead of configuring k0s or Liqo for this mode. The existing OCI tenancy, compartment, `oci`/`oci.home` providers, API credentials, and NSG networking remain provider-specific inputs.
+With NATIVE, omni-connect handles joining external machines through `OmninetJoinRequests`. The `control_plane`, `networking`, `liqo`, and `addons` settings are not used for an EdgeCluster: omit them instead of configuring k0s or Liqo for this mode. Zones are discovered automatically by CAST AI. The existing OCI tenancy, compartment, `oci`/`oci.home` providers, API credentials, and NSG networking remain provider-specific inputs.
 
 See [`examples/native`](./examples/native) for a minimal configuration that preserves both required OCI provider aliases. The mode requires CAST AI provider `>= 9.24.0`. These examples validate configuration; they do not provision a VM by themselves.
 
